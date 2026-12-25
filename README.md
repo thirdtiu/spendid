@@ -10,6 +10,10 @@ Spendid is a budgeting web app. Sign in with Grok Build, set a monthly income an
 4. Check Overview for this month, Activity to add or delete entries, and Views for weekly, monthly, and yearly totals.
 5. Change currency, income, the warning percent, or categories in Settings.
 
+When `SLACK_WEBHOOK_URL` is set, Spendid posts a Slack message after each new spending or incoming entry. The message includes type, amount, currency, category and note when present, and date. Saving still succeeds if Slack is unavailable.
+
+Create an incoming webhook in Slack: open https://api.slack.com/apps, create an app from scratch, turn on Incoming Webhooks, add a webhook to the workspace, pick a channel, then store that URL as the app secret `SLACK_WEBHOOK_URL`. Do not commit the webhook URL.
+
 Amounts are stored as entered. Changing currency reformats them; it does not convert past entries.
 
 ## Local development

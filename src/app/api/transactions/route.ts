@@ -1,5 +1,6 @@
 import { json, error } from "@/lib/http";
 import { parseAmount } from "@/lib/money";
+import { notifySlackTransaction } from "@/lib/slack";
 import { addTransaction, getCategory, getProfile } from "@/lib/store";
 import { cleanDate, cleanId, cleanNote } from "@/lib/validate";
 import { dataKey, requirePerson } from "@/lib/viewer";
@@ -11,7 +12,8 @@ export async function POST(request: Request) {
   const viewer = await requirePerson(request);
   if (viewer instanceof Response) return viewer;
   const key = dataKey(viewer);
-  if (!(await getProfile(key))) return error("Finish account setup first.", 409);
+  const profile = await getProfile(key);
+  if (!profile) return error("Finish account setup first.", 409);
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return error("Send the entry as JSON.", 400);
   const kind = body.kind === "income" || body.kind === "spending" ? body.kind : null;
@@ -32,5 +34,6 @@ export async function POST(request: Request) {
   }
 
   const transaction = await addTransaction(key, { kind, amount, categoryId, note, occurredOn });
-  return json({ transaction }, 201);
+  const slack = await notifySlackTransaction(transaction, profile.currency);
+  return json({ transaction, slack }, 201);
 }

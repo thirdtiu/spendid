@@ -22,6 +22,7 @@ export function SpendidApp() {
   const [state, setState] = useState<AppState>(emptyState);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async (nextPeriod: Period, nextAnchor: string) => {
@@ -123,6 +124,7 @@ export function SpendidApp() {
       </header>
 
       {error ? <p className="banner warn">{error}</p> : null}
+      {notice ? <p className="banner quiet">{notice}</p> : null}
 
       {tab === "overview" && overview ? (
         <OverviewPanel
@@ -141,15 +143,22 @@ export function SpendidApp() {
           onAdd={async (payload) => {
             setSaving(true);
             setError("");
+            setNotice("");
             try {
               const response = await fetch("/api/transactions", {
                 method: "POST",
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify(payload),
               });
-              const data = (await response.json().catch(() => null)) as { error?: string } | null;
+              const data = (await response.json().catch(() => null)) as {
+                error?: string;
+                slack?: string;
+              } | null;
               if (!response.ok) throw new Error(data?.error ?? "Could not save that entry.");
               await refresh();
+              if (data?.slack === "failed") {
+                setNotice("Saved. Slack notification did not send.");
+              }
             } catch (err) {
               setError(err instanceof Error ? err.message : "Could not save that entry.");
               throw err;
