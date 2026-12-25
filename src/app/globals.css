@@ -188,6 +188,11 @@ select {
   color: var(--accent);
 }
 
+.banner.quiet {
+  background: #efe7d8;
+  color: var(--muted);
+}
+
 .meter {
   position: relative;
   height: 14px;
